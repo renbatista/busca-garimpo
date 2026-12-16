@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Busca Garimpo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --green: #123d2c;
+        --green-deep: #0c2c1f;
+        --gold: #f5c542;
+        --gold-ink: #3a2a02;
+        --bg: #edf2ee;
+        --card: #ffffff;
+        --ink: #16241d;
+        --muted: #5c6f64;
+        --line: #d8e2da;
+        --chip-bg: #ffffff;
+        --tile-a: #17503a;
+        --tile-b: #0c2c1f;
+        --price: #0e5c3a;
+        --shadow: 0 2px 10px rgba(18, 61, 44, .08);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #081b13;
+          --card: #11301f;
+          --ink: #eef5ef;
+          --muted: #a7bcae;
+          --line: #234434;
+          --chip-bg: #11301f;
+          --tile-a: #1a5a40;
+          --tile-b: #0a2a1c;
+          --price: #f5c542;
+          --shadow: 0 2px 10px rgba(0, 0, 0, .35);
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        font-family: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      button, input { font: inherit; }
+      button { min-height: 2.75rem; cursor: pointer; }
+
+      /* ---------- topo / busca ---------- */
+      .hero {
+        background:
+          radial-gradient(560px 260px at 110% -40%, rgba(245, 197, 66, .28), transparent 60%),
+          linear-gradient(150deg, var(--green) 0%, var(--green-deep) 100%);
+        color: #f2f7f2;
+        padding: 1.4rem 1rem 1.25rem;
+      }
+      .hero-inner { max-width: 1080px; margin: 0 auto; }
+      .hero h1 {
+        margin: 0 0 .35rem;
+        font-size: clamp(1.55rem, 6vw, 2.4rem);
+        font-weight: 900;
+        letter-spacing: -.02em;
+        line-height: 1.08;
+      }
+      .hero h1 .gold { color: var(--gold); }
+      .hero p { margin: 0 0 1rem; color: #c9dccd; font-size: .98rem; font-weight: 500; }
+      .search {
+        display: flex; align-items: center; gap: .5rem;
+        background: #fff; border-radius: 999px;
+        padding: .3rem .3rem .3rem 1rem;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, .25);
+      }
+      .search svg { flex: none; color: var(--green); }
+      .search input {
+        flex: 1; min-width: 0; border: 0; outline: 0; background: transparent;
+        font-size: 1rem; font-weight: 600; color: #16241d; min-height: 2.75rem;
+      }
+      .search input::placeholder { color: #7d8f83; font-weight: 500; }
+      .search input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
+      .clear {
+        flex: none; width: 2.75rem; height: 2.75rem; border: 0; border-radius: 999px;
+        background: #e7efe8; color: var(--green); font-size: 1.15rem; font-weight: 800;
+        display: none; align-items: center; justify-content: center;
+      }
+      .clear.show { display: flex; }
+      .quick { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: .8rem; align-items: center; }
+      .quick span { font-size: .82rem; color: #a9c2b0; font-weight: 600; }
+      .quick button {
+        min-height: 2.25rem; padding: .3rem .8rem; border-radius: 999px;
+        border: 1px solid rgba(245, 197, 66, .55); background: transparent;
+        color: var(--gold); font-size: .85rem; font-weight: 700;
+      }
+      .quick button:active { background: rgba(245, 197, 66, .18); }
+
+      /* ---------- filtros ---------- */
+      .wrap { max-width: 1080px; margin: 0 auto; padding: 1rem 1rem 0; }
+      .chips { display: flex; flex-wrap: wrap; gap: .5rem; }
+      .chip {
+        padding: .5rem 1rem; border-radius: 999px;
+        border: 1.5px solid var(--line); background: var(--chip-bg);
+        color: var(--ink); font-size: .92rem; font-weight: 700;
+      }
+      .chip .n { color: var(--muted); font-weight: 600; font-size: .82rem; }
+      .chip[aria-pressed="true"] {
+        background: var(--green); border-color: var(--green); color: #fff;
+      }
+      .chip[aria-pressed="true"] .n { color: var(--gold); }
+      .toolbar {
+        display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem;
+        margin: 1rem 0 .9rem;
+      }
+      .count { font-size: .92rem; color: var(--muted); font-weight: 600; margin-right: auto; }
+      .count strong { color: var(--ink); }
+      .sort { display: flex; background: var(--chip-bg); border: 1.5px solid var(--line); border-radius: 999px; padding: 3px; }
+      .sort button {
+        border: 0; background: transparent; color: var(--muted);
+        padding: .45rem .9rem; border-radius: 999px; font-size: .88rem; font-weight: 700; min-height: 2.5rem;
+      }
+      .sort button[aria-pressed="true"] { background: var(--gold); color: var(--gold-ink); }
+
+      /* ---------- cards ---------- */
+      .grid {
+        display: grid; gap: .8rem;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        padding-bottom: 1.4rem;
+      }
+      @media (min-width: 640px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; } }
+      @media (min-width: 960px) { .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+      .card {
+        background: var(--card); border: 1px solid var(--line); border-radius: 18px;
+        overflow: hidden; box-shadow: var(--shadow);
+        display: flex; flex-direction: column;
+      }
+      .tile {
+        position: relative; aspect-ratio: 16 / 10;
+        background:
+          radial-gradient(220px 140px at 85% -20%, rgba(245, 197, 66, .35), transparent 65%),
+          linear-gradient(140deg, var(--tile-a), var(--tile-b));
+        display: flex; align-items: center; justify-content: center;
+      }
+      .tile svg { width: 54px; height: 54px; color: var(--gold); }
+      .off {
+        position: absolute; top: .6rem; right: .6rem;
+        background: var(--gold); color: var(--gold-ink);
+        font-weight: 900; font-size: .92rem; letter-spacing: -.01em;
+        padding: .28rem .6rem; border-radius: 999px;
+        box-shadow: 0 3px 10px rgba(0, 0, 0, .25);
+      }
+      .body { padding: .8rem .85rem .9rem; display: flex; flex-direction: column; flex: 1; }
+      .cat {
+        font-size: .7rem; font-weight: 800; letter-spacing: .09em; text-transform: uppercase;
+        color: var(--muted); margin-bottom: .3rem;
+      }
+      .name { margin: 0; font-size: .98rem; font-weight: 700; line-height: 1.3; }
+      .prices { margin-top: auto; padding-top: .7rem; }
+      .de { color: var(--muted); font-size: .86rem; font-weight: 600; }
+      .de s { text-decoration-thickness: 1.5px; }
+      .por {
+        display: flex; align-items: baseline; flex-wrap: wrap; gap: .15rem .45rem;
+        color: var(--price); font-weight: 900; letter-spacing: -.02em;
+        font-size: 1.45rem; line-height: 1.15; font-variant-numeric: tabular-nums;
+      }
+      .por .rs { font-size: .95rem; font-weight: 800; }
+      .pix {
+        background: var(--green); color: var(--gold); font-size: .68rem; font-weight: 900;
+        letter-spacing: .06em; padding: .16rem .45rem; border-radius: 6px; align-self: center;
+      }
+      @media (prefers-color-scheme: dark) { .pix { background: var(--gold); color: var(--gold-ink); } }
+      .save { font-size: .8rem; color: var(--muted); font-weight: 600; margin-top: .15rem; }
+      .cta {
+        margin-top: .75rem; display: flex; align-items: center; justify-content: center; gap: .4rem;
+        min-height: 2.9rem; border-radius: 12px; text-decoration: none;
+        background: var(--green); color: #fff; font-weight: 800; font-size: .96rem;
+      }
+      .cta:active { background: var(--green-deep); }
+      .cta .arrow { color: var(--gold); font-weight: 900; }
+
+      /* ---------- vazio / rodapé ---------- */
+      .empty {
+        display: none; text-align: center; padding: 2.6rem 1.2rem 3rem;
+        background: var(--card); border: 1.5px dashed var(--line); border-radius: 18px;
+        margin-bottom: 1.4rem;
+      }
+      .empty.show { display: block; }
+      .empty .big { font-size: 1.25rem; font-weight: 900; margin: 0 0 .4rem; }
+      .empty p { margin: 0 auto 1.1rem; color: var(--muted); max-width: 26rem; line-height: 1.5; font-weight: 500; }
+      .empty .row { display: flex; flex-wrap: wrap; gap: .6rem; justify-content: center; }
+      .btn-gold {
+        border: 0; border-radius: 999px; padding: .65rem 1.3rem;
+        background: var(--gold); color: var(--gold-ink); font-weight: 800;
+      }
+      .btn-ghost {
+        border: 1.5px solid var(--line); border-radius: 999px; padding: .65rem 1.3rem;
+        background: transparent; color: var(--ink); font-weight: 800;
+      }
+      footer {
+        border-top: 1px solid var(--line);
+        padding: 1.2rem 1rem calc(1.6rem + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        color: var(--muted); font-size: .86rem; line-height: 1.55; font-weight: 500;
+      }
+      footer .wrap { padding: 0; }
+      footer .publi { color: var(--ink); font-weight: 900; }
+      .sr-only {
+        position: absolute; width: 1px; height: 1px; overflow: hidden;
+        clip: rect(0 0 0 0); white-space: nowrap;
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        .card { animation: pop .25s ease both; }
+        @keyframes pop { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="hero">
+      <div class="hero-inner">
+        <h1>O que você tá <span class="gold">garimpando</span> hoje?</h1>
+        <p>Busque nas ofertas que a gente já encontrou — com desconto de verdade, direto no Mercado Livre.</p>
+        <div class="search">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+          <label class="sr-only" for="q">Buscar produto</label>
+          <input id="q" type="search" inputmode="search" autocomplete="off"
+                 placeholder="Ex.: ventilador, panela, fone…" />
+          <button class="clear" id="clear" type="button" aria-label="Limpar busca">✕</button>
+        </div>
+        <div class="quick" aria-label="Buscas rápidas">
+          <span>Em alta:</span>
+          <button type="button" data-q="ventilador">Ventilador</button>
+          <button type="button" data-q="panela">Panelas</button>
+          <button type="button" data-q="fone">Fone</button>
+          <button type="button" data-q="ferramenta">Ferramentas</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <nav class="chips" id="chips" aria-label="Categorias"></nav>
+
+      <div class="toolbar">
+        <p class="count" id="count" role="status"></p>
+        <div class="sort" role="group" aria-label="Ordenar ofertas">
+          <button type="button" id="sort-off" aria-pressed="true">Maior desconto</button>
+          <button type="button" id="sort-price" aria-pressed="false">Menor preço</button>
+        </div>
+      </div>
+
+      <section class="grid" id="grid" aria-label="Ofertas encontradas"></section>
+
+      <section class="empty" id="empty">
+        <p class="big">Não achamos isso no garimpo… ainda</p>
+        <p id="empty-text">Nenhuma oferta bate com a sua busca. Tenta outro nome — ou pede o produto pra gente: a gente garimpa, gera o link e te manda.</p>
+        <div class="row">
+          <button class="btn-gold" id="copy-ask" type="button">Copiar pedido</button>
+          <button class="btn-ghost" id="reset" type="button">Ver todas as ofertas</button>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="wrap">
+        <span class="publi">#publi</span> — Os links desta página são de afiliado do Mercado Livre:
+        comprando por eles, você ajuda a Garimpo de Ofertas sem pagar nada a mais.
+        Preços e descontos foram conferidos quando a oferta foi garimpada e podem mudar a qualquer
+        momento — confira o valor final, o frete e a voltagem no anúncio antes de fechar a compra.
+      </div>
+    </footer>
+
+    <script>
+      var ICONS = {
+        blender: '<path d="M7 3h10l-1.2 9H8.2L7 3Z"/><path d="M8.5 12h7l.8 5H7.7l.8-5Z"/><path d="M9 21h6"/><path d="M17 5.5c2 .6 3 1.8 3 3.5 0 1.4-.8 2.4-2.2 3"/><circle cx="12" cy="19" r=".6" fill="currentColor"/>',
+        speaker: '<rect x="6" y="3" width="12" height="18" rx="2.5"/><circle cx="12" cy="15.5" r="3.4"/><circle cx="12" cy="8" r="1.6"/>',
+        wrench: '<path d="M14.5 6.5a4.2 4.2 0 0 1 5.6-4L17.6 5l1.4 2.4 2.9-.4a4.2 4.2 0 0 1-5.6 3.6L8 19a2.1 2.1 0 0 1-3-3l8.4-8.3a4.2 4.2 0 0 1 1.1-1.2Z"/>',
+        coffee: '<path d="M5 10h11v6a4 4 0 0 1-4 4h-3a4 4 0 0 1-4-4v-6Z"/><path d="M16 11h1.5a3 3 0 0 1 0 6H16"/><path d="M8.5 3.5c0 1.2-1 1.6-1 2.8M12 3.5c0 1.2-1 1.6-1 2.8"/>',
+        battery: '<rect x="3" y="8" width="15" height="9" rx="2.5"/><path d="M21 11v3"/><path d="M11 9.5 8.8 13h2.4L9.5 16"/>',
+        gauge: '<path d="M4 15a8 8 0 1 1 16 0"/><path d="M12 15l4.2-4.2"/><circle cx="12" cy="15" r="1.4"/><path d="M4 19h16"/>',
+        pot: '<path d="M4.5 10h15l-1.2 8a2.5 2.5 0 0 1-2.5 2.2H8.2A2.5 2.5 0 0 1 5.7 18L4.5 10Z"/><path d="M3 10h18"/><path d="M9 6.8c.8-1.2 5.2-1.2 6 0"/><path d="M2.5 13.5h2M19.5 13.5h2"/>',
+        watch: '<rect x="7" y="7" width="10" height="10" rx="3"/><path d="M10 7l.7-3.5h2.6L14 7M10 17l.7 3.5h2.6L14 17"/><path d="M12 10v2.4l1.8 1.2"/>',
+        disc: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.6"/><path d="M12 3.5v3M12 17.5v3M3.5 12h3M17.5 12h3"/>',
+        drops: '<path d="M12 3.5c2.8 3.6 5.5 7 5.5 10.3a5.5 5.5 0 1 1-11 0C6.5 10.5 9.2 7.1 12 3.5Z"/><path d="M9.5 14.5a2.6 2.6 0 0 0 2.3 2.7"/>',
+        phones: '<path d="M4.5 15v-2.5a7.5 7.5 0 0 1 15 0V15"/><rect x="3.5" y="14.5" width="4" height="6.5" rx="2"/><rect x="16.5" y="14.5" width="4" height="6.5" rx="2"/>',
+        saw: '<path d="M3 8.5 14 5l1.8 5.2L5 14.5 3 8.5Z"/><path d="M5 14.5l1.4 2 1.8-1.4 1.4 2 1.8-1.4 1.4 2 1.8-1.4 1.2 1.7"/><path d="M15.8 10.2l3.4-1.2a2 2 0 0 1 2.5 1.3l.6 1.9a2 2 0 0 1-1.3 2.5l-3 1"/>',
+        fan: '<circle cx="12" cy="10" r="7"/><circle cx="12" cy="10" r="1.5"/><path d="M12 8.5c.2-2.2 1.6-3.5 3.4-3.6.3 1.9-.9 3.4-3.4 3.6ZM13.4 11c2.1.7 2.9 2.4 2.5 4.2-1.9-.3-2.9-1.9-2.5-4.2ZM10.6 11c-2.1.7-2.9 2.4-2.5 4.2 1.9-.3 2.9-1.9 2.5-4.2Z"/><path d="M12 17v2.5M8.5 21h7"/>',
+        tower: '<rect x="8" y="3" width="8" height="18" rx="3.5"/><path d="M10.8 7.5h2.4M10.8 11h2.4M10.8 14.5h2.4"/><circle cx="12" cy="18.2" r=".7" fill="currentColor"/>',
+        wind: '<path d="M3 8h9.5a2.8 2.8 0 1 0-2.8-2.8M2.5 12.5h14.5a2.8 2.8 0 1 1-2.8 2.8M3 17h7"/>'
+      };
+
+      /* Catálogo real: semana-2026-12-15.json (12) + refrigeracao-2026-12-16.json (4) */
+      var PRODUCTS = [
+        { slug:"liquidificador", name:"Liquidificador Mondial Turbo 1100W", cat:"Casa/Cozinha", icon:"blender", de:"266,90", por:"127,28", off:52, link:"https://meli.la/2citz4W", kw:"liquidificador mondial cozinha suco vitamina" },
+        { slug:"caixa-som", name:"Caixa de Som Bluetooth 50W", cat:"Eletrônicos", icon:"speaker", de:"204,90", por:"117,87", off:42, link:"https://meli.la/1SHJERF", kw:"caixa som bluetooth musica festa eletronico" },
+        { slug:"soquete", name:"Jogo de Soquete Gorillaz 22 peças", cat:"Ferramentas", icon:"wrench", de:"249,90", por:"139,00", off:44, link:"https://meli.la/13SAVKu", kw:"soquete catraca ferramenta oficina chave" },
+        { slug:"cafeteira", name:"Cafeteira Electrolux ECM10", cat:"Casa/Cozinha", icon:"coffee", de:"223,84", por:"122,90", off:45, link:"https://meli.la/2bz9wYp", kw:"cafeteira cafe electrolux cozinha" },
+        { slug:"powerbank", name:"Power Bank Basike 20000mAh", cat:"Eletrônicos", icon:"battery", de:"213,88", por:"144,96", off:32, link:"https://meli.la/1dxnx2L", kw:"power bank bateria carregador celular eletronico" },
+        { slug:"compressor", name:"Compressor de Ar Portátil 4 em 1", cat:"Ferramentas", icon:"gauge", de:"269,99", por:"156,46", off:42, pix:true, link:"https://meli.la/2SZRFUM", kw:"compressor ar pneu carro ferramenta" },
+        { slug:"panelas", name:"Conjunto de Panelas 10 peças", cat:"Casa/Cozinha", icon:"pot", de:"299,00", por:"184,00", off:38, link:"https://meli.la/1VTVi7V", kw:"panela panelas antiaderente cozinha conjunto" },
+        { slug:"smartwatch", name:"Smartwatch NOVANTE com Alexa", cat:"Eletrônicos", icon:"watch", de:"299,99", por:"157,39", off:47, link:"https://meli.la/2eLvhbS", kw:"smartwatch relogio alexa eletronico" },
+        { slug:"esmerilhadeira", name:"Esmerilhadeira The Black Tools 780W", cat:"Ferramentas", icon:"disc", de:"219,90", por:"136,90", off:37, link:"https://meli.la/32wJy9e", kw:"esmerilhadeira lixadeira ferramenta corte" },
+        { slug:"umidificador", name:"Umidificador Dellamed Bivolt", cat:"Casa/Cozinha", icon:"drops", de:"137,38", por:"60,91", off:55, link:"https://meli.la/1Gndaym", kw:"umidificador ar casa quarto dellamed" },
+        { slug:"fone-philips", name:"Fone Philips TWS", cat:"Eletrônicos", icon:"phones", de:"199,00", por:"109,82", off:44, link:"https://meli.la/1tALGoF", kw:"fone ouvido philips bluetooth tws eletronico" },
+        { slug:"serra", name:"Serra Tico-Tico 500W", cat:"Ferramentas", icon:"saw", de:"249,90", por:"96,99", off:61, link:"https://meli.la/2L83XA8", kw:"serra tico-tico madeira ferramenta marcenaria" },
+        { slug:"vent-philco", name:"Ventilador Philco Maxx Force 8 pás", cat:"Refrigeração", icon:"fan", de:"274,06", por:"162,47", off:40, pix:true, link:"https://meli.la/14YkhiV", kw:"ventilador philco mesa parede refrigeracao calor" },
+        { slug:"vent-coluna", name:"Ventilador de Coluna Silencioso", cat:"Refrigeração", icon:"fan", de:"419,00", por:"196,99", off:52, link:"https://meli.la/1VtXrwk", kw:"ventilador coluna silencioso refrigeracao calor" },
+        { slug:"vent-torre", name:"Ventilador Torre Click com Controle", cat:"Refrigeração", icon:"tower", de:"450,00", por:"198,00", off:56, link:"https://meli.la/2884ph4", kw:"ventilador torre controle remoto refrigeracao calor" },
+        { slug:"climatizador-midea", name:"Climatizador Midea 5L", cat:"Refrigeração", icon:"wind", de:"1.999,00", por:"589,98", off:70, link:"https://meli.la/22zVg7t", kw:"climatizador midea ar frio refrigeracao calor" }
+      ];
+
+      var CATS = ["Todas", "Casa/Cozinha", "Eletrônicos", "Ferramentas", "Refrigeração"];
+      var state = { q: "", cat: "Todas", sort: "off" };
+
+      function norm(s) {
+        return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+      }
+      function parseBR(s) { return parseFloat(s.replace(/\./g, "").replace(",", ".")); }
+      function fmtBR(v) {
+        return v.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+
+      var grid = document.getElementById("grid");
+      var empty = document.getElementById("empty");
+      var count = document.getElementById("count");
+      var input = document.getElementById("q");
+      var clearBtn = document.getElementById("clear");
+
+      /* chips */
+      var chipsEl = document.getElementById("chips");
+      CATS.forEach(function (cat) {
+        var n = cat === "Todas" ? PRODUCTS.length
+          : PRODUCTS.filter(function (p) { return p.cat === cat; }).length;
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "chip";
+        b.setAttribute("aria-pressed", cat === state.cat ? "true" : "false");
+        b.innerHTML = cat + ' <span class="n">' + n + "</span>";
+        b.addEventListener("click", function () {
+          state.cat = cat;
+          Array.prototype.forEach.call(chipsEl.children, function (c) {
+            c.setAttribute("aria-pressed", c === b ? "true" : "false");
+          });
+          render();
+        });
+        chipsEl.appendChild(b);
+      });
+
+      function cardHTML(p, i) {
+        var save = parseBR(p.de) - parseBR(p.por);
+        return '<article class="card" style="animation-delay:' + Math.min(i * 30, 240) + 'ms">' +
+          '<div class="tile">' +
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONS[p.icon] + "</svg>" +
+            '<span class="off">' + p.off + "% OFF</span>" +
+          "</div>" +
+          '<div class="body">' +
+            '<div class="cat">' + p.cat + "</div>" +
+            '<h2 class="name">' + p.name + "</h2>" +
+            '<div class="prices">' +
+              '<div class="de">De <s>R$ ' + p.de + "</s> por</div>" +
+              '<div class="por"><span class="rs">R$</span>' + p.por +
+                (p.pix ? '<span class="pix">NO PIX</span>' : "") + "</div>" +
+              '<div class="save">Você economiza R$ ' + fmtBR(save) + "</div>" +
+            "</div>" +
+            '<a class="cta" href="' + p.link + '" target="_blank" rel="noopener sponsored">Ver oferta <span class="arrow" aria-hidden="true">→</span></a>' +
+          "</div></article>";
+      }
+
+      function render() {
+        var terms = norm(state.q).split(/\s+/).filter(Boolean);
+        var list = PRODUCTS.filter(function (p) {
+          if (state.cat !== "Todas" && p.cat !== state.cat) return false;
+          var hay = norm(p.name + " " + p.cat + " " + p.kw);
+          return terms.every(function (t) { return hay.indexOf(t) !== -1; });
+        });
+        list.sort(function (a, b) {
+          return state.sort === "price"
+            ? parseBR(a.por) - parseBR(b.por)
+            : b.off - a.off || parseBR(a.por) - parseBR(b.por);
+        });
+
+        grid.innerHTML = list.map(cardHTML).join("");
+        empty.classList.toggle("show", list.length === 0);
+        grid.style.display = list.length === 0 ? "none" : "";
+        count.innerHTML = list.length === 1
+          ? "<strong>1 oferta</strong> encontrada"
+          : "<strong>" + list.length + " ofertas</strong> encontradas";
+        clearBtn.classList.toggle("show", input.value.length > 0);
+        if (list.length === 0 && state.q.trim()) {
+          document.getElementById("empty-text").textContent =
+            'Nenhuma oferta de "' + state.q.trim() + '" no catálogo por enquanto. ' +
+            "Pede pra gente: a gente garimpa no Mercado Livre, gera o link e te manda. " +
+            "É só copiar o pedido aqui embaixo e enviar pra Garimpo de Ofertas.";
+        }
+      }
+
+      input.addEventListener("input", function () { state.q = input.value; render(); });
+      clearBtn.addEventListener("click", function () {
+        input.value = ""; state.q = ""; render(); input.focus();
+      });
+      document.querySelectorAll(".quick button").forEach(function (b) {
+        b.addEventListener("click", function () {
+          input.value = b.getAttribute("data-q");
+          state.q = input.value; render();
+          document.getElementById("chips").scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+      });
+
+      var sortOff = document.getElementById("sort-off");
+      var sortPrice = document.getElementById("sort-price");
+      function setSort(s) {
+        state.sort = s;
+        sortOff.setAttribute("aria-pressed", s === "off" ? "true" : "false");
+        sortPrice.setAttribute("aria-pressed", s === "price" ? "true" : "false");
+        render();
+      }
+      sortOff.addEventListener("click", function () { setSort("off"); });
+      sortPrice.addEventListener("click", function () { setSort("price"); });
+
+      document.getElementById("reset").addEventListener("click", function () {
+        input.value = ""; state.q = ""; state.cat = "Todas";
+        Array.prototype.forEach.call(chipsEl.children, function (c, i) {
+          c.setAttribute("aria-pressed", i === 0 ? "true" : "false");
+        });
+        render();
+      });
+
+      var copyBtn = document.getElementById("copy-ask");
+      copyBtn.addEventListener("click", function () {
+        var term = state.q.trim() || "um produto";
+        var msg = "Oi, Garimpo de Ofertas! Vocês conseguem garimpar uma oferta de " + term + " pra mim?";
+        function done() {
+          copyBtn.textContent = "Pedido copiado ✓";
+          setTimeout(function () { copyBtn.textContent = "Copiar pedido"; }, 2200);
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(msg).then(done, done);
+        } else { done(); }
+      });
+
+      render();
+    </script>
+  </body>
+</html>
